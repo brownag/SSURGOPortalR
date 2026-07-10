@@ -97,6 +97,10 @@ ssurgo_portal <- function(request = NULL,
                           schema = FALSE,
                           command_only = FALSE) {
 
+  if (!command_only && !.has_ssurgo_portal_dependencies()) {
+    stop("SSURGO Portal Python dependencies are missing or incomplete. Please run `install_ssurgo_portal()`.", call. = FALSE)
+  }
+
   # launch GUI
   if (missing(request) || is.null(request)) {
 

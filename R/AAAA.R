@@ -77,7 +77,7 @@ SSURGOPORTAL_GDAL_VERSION <-  function() {
 }
 
 .get_system_gdal_version <- function() {
-  as.character(gsub("^GDAL (.*), released .*$|.*", "\\1",
+  as.character(gsub("^GDAL ([0-9.]+).*$|.*", "\\1",
                     try(system(paste(
                       Sys.which("gdalinfo"), "--version"
                     ), intern = TRUE), silent = TRUE)

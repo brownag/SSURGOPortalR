@@ -119,6 +119,10 @@ create_ssurgo_venv <- function(envname = "r-ssurgoportal",
                        download_only = TRUE
                      ), collapse = ' '))
       }
+    } else {
+      if (!.has_ssurgo_portal_dependencies()) {
+        try(reticulate::virtualenv_install(envname = envname, packages = pkg), silent = TRUE)
+      }
     }
   }
   ssurgo_portal_python(envname = envname)

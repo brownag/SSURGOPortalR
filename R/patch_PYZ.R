@@ -23,6 +23,9 @@
   # fix for UnboundLocalError: cannot access local variable 'message' where it is not associated with a value
   x <- gsub("# Install GDAL wheel if needed", "message = ''", x, fixed = TRUE)
 
+  # bypass Python version constraint check
+  x <- gsub('if pythonVersion in config.get("supportedPythonVersions"):', "if True:", x, fixed = TRUE)
+
   writeLines(x, inpy)
 
   ### old patches from alpha version
