@@ -67,13 +67,30 @@ SSURGOPORTAL_GDAL_VERSION <-  function() {
 }
 
 .get_python_package_version <- function(x) {
-  res <- try(reticulate::py_eval(paste0("version('", x, "')")), silent = TRUE)
-  if (inherits(res, 'try-error')) {
-    res2 <- ""
-    attr(res2, 'error') <- res
-    return(res2)
+  py_path <- ssurgo_portal_python()
+  if (!file.exists(py_path)) {
+    return("")
   }
-  res
+  cmd <- paste(
+    shQuote(py_path),
+    "-c",
+    shQuote(paste0("import importlib.metadata; print(importlib.metadata.version('", x, "'))"))
+  )
+  res <- try(system(cmd, intern = TRUE, ignore.stderr = TRUE), silent = TRUE)
+  if (inherits(res, 'try-error') || length(res) == 0) {
+    # Fallback to importing the module name
+    cmd_import <- paste(
+      shQuote(py_path),
+      "-c",
+      shQuote(paste0("import ", ifelse(x == "GDAL", "osgeo", x), "; print(", ifelse(x == "GDAL", "osgeo", x), ".__version__)"))
+    )
+    res_import <- try(system(cmd_import, intern = TRUE, ignore.stderr = TRUE), silent = TRUE)
+    if (inherits(res_import, 'try-error') || length(res_import) == 0) {
+      return("")
+    }
+    return(trimws(res_import[1]))
+  }
+  trimws(res[1])
 }
 
 .get_system_gdal_version <- function() {
@@ -117,13 +134,12 @@ SSURGOPORTAL_GDAL_VERSION <-  function() {
     #   use_conda <- FALSE
     # }
 
+    # default behavior is to use a virtual environment "r-ssurgoportal"
+    ven <- getOption("SSURGOPortal.virtualenv_name", default = "r-ssurgoportal")
+    .ssurgo_portal_debug("SSURGOPortal.virtualenv_name:", ven)
+
     # NB: never sets up virtual or conda environment unless package is being loaded interactively
     if (interactive() && (use_conda || use_venv)) {
-
-      # default behavior is to use a virtual environment "r-ssurgoportal"
-      ven <- getOption("SSURGOPortal.virtualenv_name", default = "r-ssurgoportal")
-      .ssurgo_portal_debug("SSURGOPortal.virtualenv_name:", ven)
-
       # TODO: if either environment exists (however complete) this will not be triggered
       if (!reticulate::virtualenv_exists(ven) && !reticulate::condaenv_exists(ven))
         create_ssurgo_venv(ven, conda = use_conda)
