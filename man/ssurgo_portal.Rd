@@ -17,7 +17,7 @@ ssurgo_portal(
 
 \item{pyz_path}{Path to "SSURGO Portal" .pyz file. Default \code{"SSURGOPortal.pyz"} in \code{ssurgo_portal_dir("data")} directory.}
 
-\item{...}{Additional parameters for \code{request}}
+\item{...}{Additional parameters for \code{request}, passed through to the tool as JSON. See Details for the key parameters of each request.}
 
 \item{schema}{Return request and response schemas? Default: \code{FALSE}}
 
@@ -30,29 +30,31 @@ A \code{list} object corresponding to the JSON response. \code{NULL} (invisibly)
 Generate commands for the 'SSURGO Portal' Data Loader command-line interface, and parse resulting JSON output.
 }
 \details{
-\tabular{ll}{
-   Request Name \tab Description \cr
-   getstatus \tab Quick check for application responsiveness \cr
-   getusage \tab Return usage information in payload. \cr
-   getwindowsdriveletters \tab Return all drive letters (only valid for Microsoft Windows) \cr
-   getfoldertree \tab Returns a file system tree. \cr
-   gettemplatecatalog \tab Returns JSON containing information about all available empty SSURGO SQLite templates. \cr
-   copytemplatefile \tab Copies a template file to a specified folder path and name. \cr
-   opentemplate \tab Opens a SQLite file to confirm that it meets certain minimal criteria. \cr
-   getdatabaseinventory \tab List survey areas and related data within a SQLite database. \cr
-   deleteareasymbols \tab Delete the specified areasymbols from the database. \cr
-   pretestimportcandidates \tab Perform a 'pre-test' on subfolders under a root folder. \cr
-   importcandidates \tab Import SSURGO data from subfolders under a root folder. The import terminates if any folder fails. \cr
-   importspatialdata \tab For internal use only. Import SSURGO spatial data from shapefiles under a specified path. Note that this activity is isolated to support its use in a child process. \cr
-   getrecordlistbytable \tab Retrieve table rows for a specified table \cr
-   generaterasters \tab Generate rasters of the mupolygon dataset in the user specified SSURGO Template Database. \cr
-   logjavascripterror \tab Write an error to the log file \cr
-   getsdvattributesbyfolder \tab Get Soil Data Viewer attributes \cr
-   getsdvratingoptions \tab Get Soil Data Viewer rating options \cr
-   generateaggregation \tab Generate an aggregation \cr
-   sortratingtable \tab Sort a rating table by a specified column name \cr
-   exportratingresults \tab Export rating results \cr
+\tabular{lll}{
+   Request Name \tab Description \tab Key Parameters \cr
+   getstatus \tab Quick check for application responsiveness \tab none \cr
+   getusage \tab Return usage information in payload. \tab \code{inquireabout} (optional) \cr
+   getwindowsdriveletters \tab Return all drive letters (only valid for Microsoft Windows) \tab none \cr
+   getfoldertree \tab Returns a file system tree. \tab \code{path}, \code{folderpattern}, \code{filepattern}, \code{ignorefoldercase}, \code{ignorefilecase}, \code{showfiles}, \code{maxdepth} \cr
+   gettemplatecatalog \tab Returns JSON containing information about all available empty SSURGO SQLite templates. \tab none \cr
+   copytemplatefile \tab Copies a template file to a specified folder path and name. \tab \code{templatename}, \code{folder}, \code{filename}, \code{overwrite} \cr
+   opentemplate \tab Opens a SQLite file to confirm that it meets certain minimal criteria. \tab \code{database} \cr
+   getdatabaseinventory \tab List survey areas and related data within a SQLite database. \tab \code{database}, \code{wheretext} (optional) \cr
+   deleteareasymbols \tab Delete the specified areasymbols from the database. \tab \code{database}, \code{areasymbols} \cr
+   pretestimportcandidates \tab Perform a 'pre-test' on subfolders under a root folder. \tab \code{database}, \code{root}, \code{istabularonly}, \code{subfolders} (optional) \cr
+   importcandidates \tab Import SSURGO data from subfolders under a root folder. The import terminates if any folder fails. \tab \code{database}, \code{root}, \code{subfolders}, \code{istabularonly}, \code{skippretest}, \code{loadinspatialorder}, \code{loadspatialdatawithinsubprocess}, \code{dissolvemupolygon}, \code{includeinterpretationsubrules} (optional) \cr
+   importspatialdata \tab For internal use only. Import SSURGO spatial data from shapefiles under a specified path. Note that this activity is isolated to support its use in a child process. \tab \code{database}, \code{shapefilepath}, \code{shapefiles}, \code{dissolvemupolygon} \cr
+   getrecordlistbytable \tab Retrieve table rows for a specified table \tab \code{database}, \code{table} \cr
+   generaterasters \tab Generate rasters of the mupolygon dataset in the user specified SSURGO Template Database. \tab \code{database}, \code{root}, \code{rasterresolution} (optional), \code{buildpyramids} (optional), \code{generateRAT} (optional), \code{calculatestats} (optional) \cr
+   logjavascripterror \tab Write an error to the log file \tab \code{eventStack} \cr
+   getsdvattributesbyfolder \tab Get Soil Data Viewer attributes \tab \code{database}, \code{ignoredescriptions} (optional) \cr
+   getsdvratingoptions \tab Get Soil Data Viewer rating options \tab \code{database}, \code{attributekey}, \code{ignoredescriptions} (optional) \cr
+   generateaggregation \tab Generate an aggregation \tab \code{database}, \code{aggregationparameters}, \code{aggregationrules} \cr
+   sortratingtable \tab Sort a rating table by a specified column name \tab \code{database}, \code{tablename}, \code{column} \cr
+   exportratingresults \tab Export rating results \tab \code{database}, \code{tablename}, \code{filetype}, \code{savelocation} \cr
 }
+
+Parameters marked as optional may be omitted; all others are required by the tool. Two further optional parameters apply to all requests: \code{comment} (free text echoed in the response) and \code{verbose} (echo the request in the response and check the response schema). For the authoritative, complete parameter schema of any request, call \code{ssurgo_portal("<request>", schema = TRUE)}.
 }
 \examples{
 \dontrun{
